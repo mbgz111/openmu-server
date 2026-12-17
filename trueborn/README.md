@@ -14,3 +14,18 @@ dotnet run --project trueborn/tools/MuTrueborn.MomuImport -- <cartella Data> <ca
 ```
 
 Il catalogo contiene dati MOMU e non va messo nel repository.
+
+## tools/MuTrueborn.MomuApply
+
+Porta nella configurazione di OpenMU i valori del catalogo per l'equipaggiamento
+(gruppi oggetto 0-11: armi, scudi, armature) e per i mostri. Cambia solo ciò che
+OpenMU ha già: opzioni, skill e tabelle restano quelle di OpenMU, i numeri seguono
+MOMU. Tutto il resto finisce nel resoconto per i passi successivi.
+
+```
+dotnet run --project trueborn/tools/MuTrueborn.MomuApply -- <catalogo.json> <resoconto.md>             # prova a secco, in memoria
+dotnet run --project trueborn/tools/MuTrueborn.MomuApply -- <catalogo.json> <resoconto.md> --database  # salva nel database
+```
+
+Con `--database` usa `ConnectionSettings.xml` (o `DB_HOST`, `DB_ADMIN_USER`, `DB_ADMIN_PW`).
+Fare un backup prima e riavviare i server dopo. Una seconda esecuzione non cambia nulla.

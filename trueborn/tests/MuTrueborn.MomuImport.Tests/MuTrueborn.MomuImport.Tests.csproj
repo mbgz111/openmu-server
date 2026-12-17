@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\tools\MuTrueborn.MomuImport\MuTrueborn.MomuImport.csproj" />
+    <ProjectReference Include="..\..\src\MuTrueborn.Configuration\MuTrueborn.Configuration.csproj" />
   </ItemGroup>
 
 </Project>
