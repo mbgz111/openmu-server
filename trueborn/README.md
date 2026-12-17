@@ -18,7 +18,7 @@ Il catalogo contiene dati MOMU e non va messo nel repository.
 ## tools/MuTrueborn.MomuApply
 
 Porta nella configurazione di OpenMU i valori del catalogo per l'equipaggiamento
-(gruppi oggetto 0-11: armi, scudi, armature) e per i mostri. Cambia solo ciò che
+(gruppi oggetto 0-11: armi, scudi, armature, più le ali del gruppo 12) e per i mostri. Cambia solo ciò che
 OpenMU ha già: opzioni, skill e tabelle restano quelle di OpenMU, i numeri seguono
 MOMU. Porta anche gli spawn fissi delle mappe che OpenMU ha (quelli di eventi e
 invasioni restano), i gate d'ingresso con le loro uscite e il moltiplicatore di

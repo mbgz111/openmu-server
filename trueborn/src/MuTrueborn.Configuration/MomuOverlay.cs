@@ -39,11 +39,7 @@ public sealed class MomuOverlay
     /// <summary>
     /// The attributes of the magic power of staffs, books and scepters. OpenMU keeps half of the value of the item file.
     /// </summary>
-    /// <remarks>
-    /// The scepter rise is left out: the values of MOMU for scepters are much lower than the ones of OpenMU,
-    /// so the column seems to mean something else there. It's listed in the report instead.
-    /// </remarks>
-    private static readonly AttributeDefinition[] RiseAttributes = [Stats.StaffRise, Stats.BookRise];
+    private static readonly AttributeDefinition[] RiseAttributes = [Stats.StaffRise, Stats.BookRise, Stats.ScepterRise];
 
     private static readonly (string Column, AttributeDefinition Attribute)[] ItemRequirements =
     [
@@ -71,7 +67,7 @@ public sealed class MomuOverlay
     ];
 
     /// <summary>
-    /// The last item group of equipment: weapons (0-5), shields (6) and armor (7-11).
+    /// The last item group of equipment: weapons (0-5), shields (6) and armor (7-11). Wings (in group 12) count as equipment too.
     /// </summary>
     private const int MaximumEquipmentGroup = 11;
 
@@ -85,6 +81,9 @@ public sealed class MomuOverlay
     private readonly GameConfiguration _configuration;
     private readonly OverlayReport _report = new();
     private readonly Dictionary<string, CharacterClass[]> _classChains = [];
+
+    /// <summary>The bonus tables of the magic power, by attribute and by parity (0 = even, 1 = odd), as the items of the configuration use them.</summary>
+    private readonly Dictionary<(AttributeDefinition Attribute, int Parity), ItemLevelBonusTable> _riseTables = [];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MomuOverlay"/> class.
@@ -107,6 +106,14 @@ public sealed class MomuOverlay
 
             this._classChains[column] = [.. chain];
         }
+
+        foreach (var rise in configuration.Items.SelectMany(i => i.BasePowerUpAttributes))
+        {
+            if (rise is { TargetAttribute: { } attribute, BonusPerLevelTable: { } table } && RiseAttributes.Contains(attribute))
+            {
+                this._riseTables.TryAdd((attribute, (int)Math.Round(rise.BaseValue * 2) % 2), table);
+            }
+        }
     }
 
     /// <summary>
@@ -125,7 +132,7 @@ public sealed class MomuOverlay
                 continue;
             }
 
-            if (entry.Group > MaximumEquipmentGroup)
+            if (entry.Group > MaximumEquipmentGroup && !IsWing(item))
             {
                 // Wings, pets, jewels, potions and the like carry other meanings in the same columns; they follow later.
                 this._report.LeftItems++;
@@ -183,6 +190,9 @@ public sealed class MomuOverlay
         var index = chain.Length >= 3 ? stage - 1 : (stage >= 3 ? stage - 2 : 0);
         return index < chain.Length ? chain[index..] : null;
     }
+
+    private static bool IsWing(ItemDefinition item)
+        => item.BasePowerUpAttributes.Any(p => p.TargetAttribute == Stats.IsWingEquipped);
 
     private static int? GetInt(Dictionary<string, string> values, string column)
         => values.TryGetValue(column, out var text) && int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) ? value : null;
@@ -269,17 +279,6 @@ public sealed class MomuOverlay
     private void ApplyMagicPower(string name, ItemDefinition item, int magicPower)
     {
         var rise = item.BasePowerUpAttributes.FirstOrDefault(p => p.TargetAttribute is { } a && RiseAttributes.Contains(a));
-        if (item.BasePowerUpAttributes.FirstOrDefault(p => p.TargetAttribute == Stats.ScepterRise) is { } scepterRise)
-        {
-            var scepterPower = (int)Math.Round(scepterRise.BaseValue * 2);
-            if (scepterPower != magicPower)
-            {
-                this._report.Skipped.Add($"{name}: MagicDamageRate {scepterPower} -> {magicPower} of a scepter, left as it is");
-            }
-
-            return;
-        }
-
         if (rise is null)
         {
             if (magicPower != 0 && item.Group == 5)
@@ -299,8 +298,13 @@ public sealed class MomuOverlay
         // The bonus table per item level depends on whether the magic power is even or odd.
         if (current % 2 != magicPower % 2)
         {
-            this._report.Skipped.Add($"{name}: MagicDamageRate {current} -> {magicPower} changes between even and odd, which needs another bonus table");
-            return;
+            if (!this._riseTables.TryGetValue((rise.TargetAttribute!, magicPower % 2), out var table))
+            {
+                this._report.Skipped.Add($"{name}: MagicDamageRate {current} -> {magicPower} changes between even and odd, and no item has the other bonus table");
+                return;
+            }
+
+            rise.BonusPerLevelTable = table;
         }
 
         this._report.Changed(name, "MagicDamageRate", current, magicPower);
