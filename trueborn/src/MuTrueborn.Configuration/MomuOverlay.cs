@@ -75,6 +75,12 @@ public sealed class MomuOverlay
     /// </summary>
     private const int MaximumEquipmentGroup = 11;
 
+    /// <summary>
+    /// The monsters of the Imperial Guardian event (504-528). MOMU keeps small base values for them and multiplies
+    /// them per event level (Event\ImperialGuardian.ini), while OpenMU keeps the final values, so they stay as they are.
+    /// </summary>
+    private static readonly (int First, int Last) EventScaledMonsters = (504, 528);
+
     private readonly IContext _context;
     private readonly GameConfiguration _configuration;
     private readonly OverlayReport _report = new();
@@ -141,6 +147,12 @@ public sealed class MomuOverlay
 
             if (monster.ObjectKind != NpcObjectKind.Monster)
             {
+                continue;
+            }
+
+            if (entry.Index >= EventScaledMonsters.First && entry.Index <= EventScaledMonsters.Last)
+            {
+                this._report.Skipped.Add($"Monster {entry.Index} {entry.Name}: scaled by the Imperial Guardian event in MOMU, left as it is");
                 continue;
             }
 
