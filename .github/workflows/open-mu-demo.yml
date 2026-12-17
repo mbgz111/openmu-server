@@ -1,0 +1,45 @@
+name: OPEN-MU demo
+
+# Builds the server of the OPEN-MU demo (in-memory, no database) and puts it into the "demo" release.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'claude/**'
+    paths:
+      - 'src/**'
+      - 'openmu-s22/**'
+      - '.github/workflows/open-mu-demo.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: open-mu-demo
+  cancel-in-progress: true
+
+jobs:
+  server:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [win-x64, linux-x64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish server
+        run: dotnet publish src/Startup/MUnique.OpenMU.Startup.csproj --configuration Release -p:ci=true -r ${{ matrix.rid }} --self-contained -o demo/server
+      - name: Publish importer
+        run: dotnet publish openmu-s22/tools/OpenMuS22.MomuImport/OpenMuS22.MomuImport.csproj --configuration Release -r ${{ matrix.rid }} --self-contained -o demo/momu-import
+      - name: Zip
+        run: cd demo && zip -q -r ../open-mu-server-${{ matrix.rid }}.zip .
+      - name: Upload to the demo release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view demo >/dev/null 2>&1 || gh release create demo --prerelease --target "${{ github.sha }}" --title "OPEN-MU demo" --notes "Automatic demo builds. Not for players."
+          gh release upload demo open-mu-server-${{ matrix.rid }}.zip --clobber
