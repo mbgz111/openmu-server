@@ -161,6 +161,7 @@ public sealed class MomuOverlay
         }
 
         await new MapOverlay(this._context, this._configuration, this._report).ApplyAsync(catalog).ConfigureAwait(false);
+        await new DropOverlay(this._context, this._configuration, this._report).ApplyAsync(catalog).ConfigureAwait(false);
         return this._report;
     }
 

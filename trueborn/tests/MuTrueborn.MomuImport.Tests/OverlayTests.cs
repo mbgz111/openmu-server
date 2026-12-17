@@ -143,6 +143,39 @@ public class OverlayTests
         Assert.That(MapOverlay.ToDirection(3), Is.EqualTo(Direction.SouthEast));
     }
 
+    /// <summary>A map with its own MOMU rule gets one group per row instead of the random group of OpenMU; money stays.</summary>
+    [Test]
+    public async Task DropRulesReplaceTheRandomGroups()
+    {
+        var map = this._context.CreateNew<GameMapDefinition>();
+        map.Number = 0;
+        this._configuration.Maps.Add(map);
+        foreach (var type in new[] { SpecialItemType.Money, SpecialItemType.RandomItem })
+        {
+            var group = this._context.CreateNew<DropItemGroup>();
+            group.ItemType = type;
+            group.Chance = 0.3;
+            map.DropItemGroups.Add(group);
+        }
+
+        var rule = new DropRule();
+        rule.Values["MapNumber"] = "0";
+        rule.Values["ApplyMapRate"] = "0";
+        var row = new Dictionary<string, string> { ["Cat"] = "0", ["Index"] = "0", ["Level"] = "2", ["MonsterMinLevel"] = "2", ["MonsterMaxLevel"] = "19", ["DropRate"] = "2963", ["ExcOption"] = "1" };
+        rule.Items.Add(row);
+        var catalog = new Catalog();
+        catalog.DropRules.Add(rule);
+
+        await new MomuOverlay(this._context, this._configuration).ApplyAsync(catalog);
+        var second = await new MomuOverlay(this._context, this._configuration).ApplyAsync(catalog);
+
+        Assert.That(map.DropItemGroups.Select(g => g.ItemType), Is.EquivalentTo(new[] { SpecialItemType.Money, SpecialItemType.Excellent }));
+        var momu = map.DropItemGroups.Single(g => g.ItemType == SpecialItemType.Excellent);
+        Assert.That((momu.Chance, momu.ItemLevel, momu.MinimumMonsterLevel, momu.MaximumMonsterLevel), Is.EqualTo((0.002963, (byte?)2, (byte?)2, (byte?)19)));
+        Assert.That(momu.PossibleItems.Single(), Is.SameAs(this.Item(0, 0, create: false)));
+        Assert.That(second.Changes, Is.Empty);
+    }
+
     private static ItemEntry Entry(int group, int number, params (string Column, string Value)[] values)
     {
         var entry = new ItemEntry { Group = group, Number = number, Name = $"{group}:{number}" };
