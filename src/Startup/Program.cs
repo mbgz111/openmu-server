@@ -766,6 +766,7 @@ internal sealed class Program : IDisposable
             contextProvider = inMemoryProvider;
             await this.InitializeDataAsync(version, loggerFactory, contextProvider).ConfigureAwait(false);
             await OpenMuS22.Configuration.DemoCatalog.ApplyIfConfiguredAsync(contextProvider, loggerFactory).ConfigureAwait(false);
+            await OpenMuS22.Configuration.DemoShowcase.AddAsync(contextProvider, loggerFactory).ConfigureAwait(false);
             await ApplyPortOffsetAsync(args, contextProvider).ConfigureAwait(false);
             inMemoryProvider.ChangePublisher = changePublisher;
         }
