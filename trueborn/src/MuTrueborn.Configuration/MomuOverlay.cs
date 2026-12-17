@@ -110,11 +110,11 @@ public sealed class MomuOverlay
     }
 
     /// <summary>
-    /// Applies the items and monsters of the catalog.
+    /// Applies the items, monsters, spawns, gates and map settings of the catalog.
     /// </summary>
     /// <param name="catalog">The catalog.</param>
     /// <returns>The report of what changed.</returns>
-    public OverlayReport Apply(Catalog catalog)
+    public async ValueTask<OverlayReport> ApplyAsync(Catalog catalog)
     {
         var items = this._configuration.Items.ToDictionary(i => (i.Group, i.Number));
         foreach (var entry in catalog.Items)
@@ -160,6 +160,7 @@ public sealed class MomuOverlay
             this.ApplyMonster(entry, monster);
         }
 
+        await new MapOverlay(this._context, this._configuration, this._report).ApplyAsync(catalog).ConfigureAwait(false);
         return this._report;
     }
 

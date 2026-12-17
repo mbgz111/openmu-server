@@ -73,7 +73,7 @@ public class OverlayTests
 
     /// <summary>Equipment and monsters take the values of the catalog over; other items stay as they are.</summary>
     [Test]
-    public void EquipmentAndMonstersFollowTheCatalog()
+    public async Task EquipmentAndMonstersFollowTheCatalog()
     {
         var catalog = new Catalog();
         catalog.Items.Add(Entry(0, 0, ("DamageMin", "7"), ("RequireLevel", "50"), ("MG", "3")));
@@ -85,7 +85,7 @@ public class OverlayTests
         monster.Values["RegenTime"] = "2";
         catalog.Monsters.Add(monster);
 
-        var report = new MomuOverlay(this._context, this._configuration).Apply(catalog);
+        var report = await new MomuOverlay(this._context, this._configuration).ApplyAsync(catalog);
 
         var sword = this.Item(0, 0, create: false);
         Assert.That(sword.BasePowerUpAttributes.Single().BaseValue, Is.EqualTo(7));
@@ -104,7 +104,43 @@ public class OverlayTests
 
         Assert.That(report.Missing, Has.Count.EqualTo(1));
         Assert.That(report.LeftItems, Is.EqualTo(1));
-        Assert.That(new MomuOverlay(this._context, this._configuration).Apply(catalog).Changes, Is.Empty, "a second run changes nothing");
+        Assert.That((await new MomuOverlay(this._context, this._configuration).ApplyAsync(catalog)).Changes, Is.Empty, "a second run changes nothing");
+    }
+
+    /// <summary>The permanent spawns of a map follow the catalog; the spawns of invasions stay.</summary>
+    [Test]
+    public async Task PermanentSpawnsFollowTheCatalog()
+    {
+        var map = this._context.CreateNew<GameMapDefinition>();
+        map.Number = 0;
+        map.ExpMultiplier = 1;
+        this._configuration.Maps.Add(map);
+        var bull = this._configuration.Monsters.Single();
+        foreach (var trigger in new[] { SpawnTrigger.Automatic, SpawnTrigger.AutomaticDuringEvent })
+        {
+            var area = this._context.CreateNew<MonsterSpawnArea>();
+            area.MonsterDefinition = bull;
+            area.SpawnTrigger = trigger;
+            area.Quantity = 1;
+            map.MonsterSpawns.Add(area);
+        }
+
+        var catalog = new Catalog();
+        var spot = new SpawnEntry { Map = 0, Role = "SPOT", MonsterIndex = 0 };
+        foreach (var (key, value) in new[] { ("BeginPosX", "198"), ("BeginPosY", "128"), ("EndPosX", "193"), ("EndPosY", "133"), ("Quantity", "8"), ("Direction", "-1") })
+        {
+            spot.Values[key] = value;
+        }
+
+        catalog.Spawns.Add(spot);
+
+        await new MomuOverlay(this._context, this._configuration).ApplyAsync(catalog);
+
+        var automatic = map.MonsterSpawns.Single(a => a.SpawnTrigger == SpawnTrigger.Automatic);
+        Assert.That((automatic.X1, automatic.X2, automatic.Y1, automatic.Y2, automatic.Quantity), Is.EqualTo(((byte)193, (byte)198, (byte)128, (byte)133, (short)8)));
+        Assert.That(automatic.Direction, Is.EqualTo(Direction.Undefined));
+        Assert.That(map.MonsterSpawns.Count(a => a.SpawnTrigger == SpawnTrigger.AutomaticDuringEvent), Is.EqualTo(1));
+        Assert.That(MapOverlay.ToDirection(3), Is.EqualTo(Direction.SouthEast));
     }
 
     private static ItemEntry Entry(int group, int number, params (string Column, string Value)[] values)

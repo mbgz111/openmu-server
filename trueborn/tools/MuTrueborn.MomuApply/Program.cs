@@ -12,8 +12,8 @@ using Season6 = MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.DataI
 const string usage = """
     momu-apply <catalog.json> <report.md> [--database]
 
-    Takes the equipment (item groups 0-11) and the monsters of a MOMU catalog over into the
-    game configuration of OpenMU and writes what changed into the report.
+    Takes the equipment (item groups 0-11), the monsters, the spawns, gates and map settings of
+    a MOMU catalog over into the game configuration of OpenMU and writes what changed into the report.
 
     Without --database it's a dry run: the Season 6 configuration of OpenMU is created in
     memory, changed there and thrown away. Nothing is saved.
@@ -50,7 +50,7 @@ else
 using var dataSource = new GameConfigurationDataSource(NullLogger<GameConfigurationDataSource>.Instance, provider);
 var configuration = (GameConfiguration)await dataSource.GetOwnerAsync().ConfigureAwait(false);
 var context = await dataSource.GetContextAsync(CancellationToken.None).ConfigureAwait(false);
-var report = new MomuOverlay(context, configuration).Apply(catalog);
+var report = await new MomuOverlay(context, configuration).ApplyAsync(catalog).ConfigureAwait(false);
 
 await File.WriteAllTextAsync(args[1], report.ToMarkdown()).ConfigureAwait(false);
 Console.WriteLine($"Items compared:    {report.ComparedItems}");

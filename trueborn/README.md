@@ -20,7 +20,9 @@ Il catalogo contiene dati MOMU e non va messo nel repository.
 Porta nella configurazione di OpenMU i valori del catalogo per l'equipaggiamento
 (gruppi oggetto 0-11: armi, scudi, armature) e per i mostri. Cambia solo ciò che
 OpenMU ha già: opzioni, skill e tabelle restano quelle di OpenMU, i numeri seguono
-MOMU. Tutto il resto finisce nel resoconto per i passi successivi.
+MOMU. Porta anche gli spawn fissi delle mappe che OpenMU ha (quelli di eventi e
+invasioni restano), i gate d'ingresso con le loro uscite e il moltiplicatore di
+esperienza delle mappe. Tutto il resto finisce nel resoconto per i passi successivi.
 
 ```
 dotnet run --project trueborn/tools/MuTrueborn.MomuApply -- <catalogo.json> <resoconto.md>             # prova a secco, in memoria
