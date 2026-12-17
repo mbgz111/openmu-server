@@ -11,6 +11,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\MuTrueborn.Catalog\MuTrueborn.Catalog.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="MuTrueborn.MomuImport.Tests" />
   </ItemGroup>
 

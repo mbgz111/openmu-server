@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Persistence\Initialization\MUnique.OpenMU.Persistence.Initialization.csproj" />
-    <ProjectReference Include="..\..\tools\MuTrueborn.MomuImport\MuTrueborn.MomuImport.csproj" />
+    <ProjectReference Include="..\MuTrueborn.Catalog\MuTrueborn.Catalog.csproj" />
   </ItemGroup>
 
   <ItemGroup>
