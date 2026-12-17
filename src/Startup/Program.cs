@@ -765,6 +765,7 @@ internal sealed class Program : IDisposable
             var inMemoryProvider = new InMemoryPersistenceContextProvider();
             contextProvider = inMemoryProvider;
             await this.InitializeDataAsync(version, loggerFactory, contextProvider).ConfigureAwait(false);
+            await MuTrueborn.Configuration.DemoCatalog.ApplyIfConfiguredAsync(contextProvider, loggerFactory).ConfigureAwait(false);
             await ApplyPortOffsetAsync(args, contextProvider).ConfigureAwait(false);
             inMemoryProvider.ChangePublisher = changePublisher;
         }
