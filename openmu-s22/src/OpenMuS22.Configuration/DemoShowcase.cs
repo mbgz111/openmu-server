@@ -18,6 +18,9 @@ public static class DemoShowcase
     /// <summary>The login name and password of the showcase account.</summary>
     public const string AccountName = "demo";
 
+    /// <summary>The coins of each kind which the showcase account has for the item shop.</summary>
+    public const int ShopCoins = 5000;
+
     /// <summary>The name of the showcase character.</summary>
     public const string CharacterName = "SoulMaster";
 
@@ -48,6 +51,11 @@ public static class DemoShowcase
             account.LoginName = AccountName;
             account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(AccountName);
             account.Vault = context.CreateNew<ItemStorage>();
+
+            // Coins for the item shop (key X), so that buying can be tried in the demo.
+            account.WCoinC = ShopCoins;
+            account.WCoinP = ShopCoins;
+            account.GoblinPoints = ShopCoins;
             account.Characters.Add(CreateSoulMaster(context, configuration));
             await context.SaveChangesAsync().ConfigureAwait(false);
             logger.LogInformation("Showcase account '{Account}' with the character '{Character}' added.", AccountName, CharacterName);
