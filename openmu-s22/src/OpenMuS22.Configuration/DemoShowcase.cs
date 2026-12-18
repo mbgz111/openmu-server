@@ -84,6 +84,8 @@ public static class DemoShowcase
         AddToStat(character, Stats.BaseAgility, 300);
         AddToStat(character, Stats.BaseVitality, 300);
         AddToStat(character, Stats.BaseEnergy, 1200);
+        // Full health: the server limits the stored value by the maximum when the character enters the game.
+        SetStat(character, Stats.CurrentHealth, ushort.MaxValue);
         character.Experience = NeededExperience(level);
 
         foreach (var skill in configuration.Skills.Where(s => s.QualifiedCharacters.Contains(character.CharacterClass) && s.Number < 300 && !SkippedSkills.Contains(s.Number)))
