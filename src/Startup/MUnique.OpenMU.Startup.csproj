@@ -45,6 +45,7 @@
     <ProjectReference Include="..\Persistence\Initialization\MUnique.OpenMU.Persistence.Initialization.csproj" />
     <ProjectReference Include="..\Persistence\MUnique.OpenMU.Persistence.csproj" />
     <ProjectReference Include="..\Telemetry\MUnique.OpenMU.Telemetry.csproj" />
+    <ProjectReference Include="..\..\openmu-s22\src\OpenMuS22.Configuration\OpenMuS22.Configuration.csproj" />
   </ItemGroup>
 
 
